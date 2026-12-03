@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use 3DNA in your work, please cite the following publications."
 title: "3DNA (v2.4): A Versatile, Integrated Software System for the Analysis, Rebuilding and Visualization of Three-Dimensional Nucleic-Acid Structures"
-version: "2.4.8"
-date-released: 2023-11-10
+version: "2.4.11"
+date-released: 2026-12-03
 url: "https://github.com/x3dna-dssr/x3dna-v2.4"
 license: BSD-3-Clause
 authors:

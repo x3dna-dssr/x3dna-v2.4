@@ -71,13 +71,15 @@ static long get_pdbconnect(long num, long **connect, char *pdbfile)
     while (fgets(str, sizeof str, fp) != NULL) {
         nlen = upperstr(str);
         if (nlen >= 6 && !strncmp(str, "CONECT", 6)) {
-            nitem = itemize(str + 6, item, MBASES);
+            nitem = itemize(str + 6, item, MBASES - 1);
             if (!nitem)
                 fprintf(stderr, "Record <%s> has no contents\n", str);
             else if (nitem > 6)
                 nitem = 6;
             if (sscanf(item[0], "%ld", &k) != 1)
                 fatal("error reading atom serial number in CONECT record\n");
+            if (!lval_in_range(k, 1, num))
+                continue;
             for (i = 1; i <= nitem; i++)
                 if (sscanf(item[i], "%ld", &connect[k][i]) != 1)
                     fatal("error reading connected atom serial # in CONECT record\n");

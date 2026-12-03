@@ -455,7 +455,7 @@ static long allbase_cncts(long i, long tnum_base, long *ivec, long **pair_info, 
     init_lvector(ivec, 2, tnum_base, 0);
     inum_base = 1;
     m = 1;
-    while (ivec[m] && m <= tnum_base) {
+    while (m <= tnum_base && ivec[m]) {
         ir = ivec[m++];
         for (j = 1; j <= pair_info[ir][NP]; j++)
             if (!lval_in_set(pair_info[ir][j], 1, inum_base, ivec))
@@ -2048,6 +2048,8 @@ static void handle_str(struct_args *args)
     long num, num_residue, *ResSeq, *RY, **seidx;
     del_extension(args->pdbfile, parfile);
     num = number_of_atoms(args->pdbfile, args->hetatm, Gvars.misc_pars.alt_list);
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);

@@ -451,10 +451,7 @@ void copy_file_pointer(FILE *fpi, FILE *fpo, char *msg)
 {
     char str[BUF512];
     size_t num_bytes;
-    while (!feof(fpi)) {
-        num_bytes = fread(str, 1, BUF512, fpi);
-        if (num_bytes == 0)
-            fprintf(stderr, "zero bytes? [%s]\n", msg);
+    while ((num_bytes = fread(str, 1, BUF512, fpi)) > 0) {
         if (fwrite(str, 1, num_bytes, fpo) != num_bytes)
             fatal("file %s error\n", msg);
     }
@@ -528,7 +525,7 @@ void check_slash(char *BDIR)
     long n;
     pchar = strrchr(BDIR, '/');
     n = strlen(BDIR);
-    if (pchar && (pchar - BDIR != n - 1)) {
+    if (!pchar || (pchar - BDIR != n - 1)) {
         BDIR[n] = '/';
         BDIR[n + 1] = '\0';
     }
@@ -540,7 +537,7 @@ void delete_end_slash(char *str)
     long n;
     pchar = strrchr(str, '/');
     n = strlen(str);
-    if (pchar - str == n - 1)
+    if (pchar && pchar - str == n - 1)
         str[n - 1] = '\0';
 }
 
@@ -686,7 +683,8 @@ long read_pdb(char *pdbfile, long *AtomSNum, char **AtomName, char **ResName,
     FILE *fp;
     fp = open_file(pdbfile, "r");
     while ((p0 = my_getline(fp)) != NULL) {
-        strcpy(str, p0);
+        strncpy(str, p0, BUF512 - 1);  /* PDB records are <= 80 columns */
+        str[BUF512 - 1] = '\0';
         free(p0);
         strcpy(str0, str);
         nlen = upperstr(str);
@@ -882,6 +880,14 @@ static void cvt_pdbv3_name(char *aname)
         strcpy(aname, " OP2");
     else if (is_equal_string(aname, " C5M"))
         strcpy(aname, " C7 ");
+}
+
+static void cvt_pdbv3_name_back(char *aname)
+{
+    if (is_equal_string(aname, " OP1"))
+        strcpy(aname, " O1P");
+    else if (is_equal_string(aname, " OP2"))
+        strcpy(aname, " O2P");
 }
 
 static void cvt_pdbv3_dna(char *rname)
@@ -1676,7 +1682,7 @@ void get_vector(double *va, double *vref, double deg_ang, double *vo)
     double va_cp[4], **temp;
     long i;
     cpxyz(va, va_cp);
-    if (dot(va_cp, vref) > XEPS) {
+    if (fabs(dot(va_cp, vref)) > XEPS) {
         fprintf(stderr, "Angle between va/vref: %.3f degrees\n", magang(va_cp, vref));
         vec_orth(va_cp, vref);
     }
@@ -3175,8 +3181,7 @@ char *get_sequence(char *Wbase, long *num_bp)
         fflush(stderr);
         if (fgets(str, sizeof str, stdin) == NULL)
             fatal("error in reading your sequence file name\n");
-        trim(str);
-        bseq = read_sequence(str, Wbase, &nbp);
+        bseq = read_sequence(trim(str), Wbase, &nbp);
     } else
         bseq = read_repeat("A", 0, Wbase, &nbp);
     *num_bp = nbp;
@@ -3658,6 +3663,8 @@ void hb_numlist(long i, long j, char basei, char basej, long **seidx, long *idx,
             atom1[4] = '\0';
             strncpy(atom2, pchar + 6, 4);
             atom2[4] = '\0';
+            cvt_pdbv3_name_back(atom1);
+            cvt_pdbv3_name_back(atom2);
             num_list[k][1] = find_1st_atom(atom1, AtomName, seidx[i][1], seidx[i][2], "");
             num_list[k][2] = find_1st_atom(atom2, AtomName, seidx[j][1], seidx[j][2], "");
             num_list[k][0] = 0;
@@ -4586,6 +4593,8 @@ void delH_pdbfile(char *inpfile, char *outfile)
     long i, k = 0, num, *ResSeq, *idx;
     FILE *fp;
     num = number_of_atoms(inpfile, 1, "*");
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);

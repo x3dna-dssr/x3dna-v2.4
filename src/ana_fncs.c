@@ -212,9 +212,9 @@ long **read_input(char *inpfile, char *pdbfile, char *outfile, long *ds, long *n
     FILE *fp;
     fp = open_file(inpfile, "r");
     if (fgets(str, sizeof str, fp) == NULL || sscanf(str, "%s", pdbfile) != 1)
-        fatal("cannot read pdbfile name: %s\n", pdbfile);
+        fatal("cannot read pdbfile name: %s\n", inpfile);
     if (fgets(str, sizeof str, fp) == NULL || sscanf(str, "%s", outfile) != 1)
-        fatal("cannot read outfile name: %s\n", outfile);
+        fatal("cannot read outfile name: %s\n", inpfile);
     if (fgets(str, sizeof str, fp) == NULL || sscanf(str, "%ld", ds) != 1)
         fatal("cannot read strand information\n");
     if (*ds != 2 && *ds != 1)
@@ -243,7 +243,7 @@ long **read_input(char *inpfile, char *pdbfile, char *outfile, long *ds, long *n
                            &pair_num[3][i]);
                 if (k != 2 && k != 3)
                     fatal("two serial numbers required\n");
-                if (k == 2 || (k == 3 && !pair_num[3][i] && pair_num[3][i] != 1
+                if (k == 2 || (k == 3 && pair_num[3][i] && pair_num[3][i] != 1
                                && pair_num[3][i] != 9))
                     pair_num[3][i] = 0;
                 if (pair_num[1][i] <= 0 || pair_num[2][i] <= 0)
@@ -1800,7 +1800,7 @@ static void double_helix(long num_bp, char **bp_seq, double **step_par, double *
         sprintf(step_str[num_step], "%c%c/%c%c", bp_seq[1][ib],
                 bp_seq[1][ie], bp_seq[2][ie], bp_seq[2][ib]);
         refs_i_j(ib, ie, bp_orien, bp_org, r1, o1, r2, o2);
-        if (WC_info[i] == 2 && WC_info[i + 1] == 2)
+        if (WC_info[ib] == 2 && WC_info[ie] == 2)
             bz_check(r1, o1, r2, o2, bz, &bz_junction, &z_step);
         bpstep_par(r1, o1, r2, o2, bp_step_par[num_step], mfi, mfoi);
         helical_par(r1, o1, r2, o2, bp_heli_par[num_step], hfi, hfoi);
@@ -2520,10 +2520,12 @@ void helix_radius(long ds, long num_bp, char **bp_seq, double **orien, double **
             ioffset = (j - 1) * 4;
             temp1 = a_hlxdist(chi[i][ioffset + 1], xyz, hx, morg);
             temp2 = a_hlxdist(chi[i][ioffset + 5], xyz, hx, morg);
-            o4_radius[i][j] = 0.5 * (temp1 + temp2);
+            o4_radius[i][j] = (temp1 > EMPTY_CRITERION && temp2 > EMPTY_CRITERION) ?
+                0.5 * (temp1 + temp2) : EMPTY_NUMBER;
             temp1 = a_hlxdist(chi[i][ioffset + 2], xyz, hx, morg);
             temp2 = a_hlxdist(chi[i][ioffset + 6], xyz, hx, morg);
-            c1_radius[i][j] = 0.5 * (temp1 + temp2);
+            c1_radius[i][j] = (temp1 > EMPTY_CRITERION && temp2 > EMPTY_CRITERION) ?
+                0.5 * (temp1 + temp2) : EMPTY_NUMBER;
         }
     print_sep(fp, '*', 76);
     fprintf(fp, "Helix radius (radial displacement of P, O4', and C1'"
@@ -2553,10 +2555,12 @@ void helix_radius(long ds, long num_bp, char **bp_seq, double **orien, double **
                 pBP_radius[j][i] = a_hlxdist(phos[j][pn], xyz, hx, morg);
                 temp1 = a_hlxdist(chi[j][ioffset + 1], xyz, hx, morg);
                 temp2 = a_hlxdist(chi[j][ioffset + 5], xyz, hx, morg);
-                o4BP_radius[j][i] = 0.5 * (temp1 + temp2);
+                o4BP_radius[j][i] = (temp1 > EMPTY_CRITERION && temp2 > EMPTY_CRITERION) ?
+                0.5 * (temp1 + temp2) : EMPTY_NUMBER;
                 temp1 = a_hlxdist(chi[j][ioffset + 2], xyz, hx, morg);
                 temp2 = a_hlxdist(chi[j][ioffset + 6], xyz, hx, morg);
-                c1BP_radius[j][i] = 0.5 * (temp1 + temp2);
+                c1BP_radius[j][i] = (temp1 > EMPTY_CRITERION && temp2 > EMPTY_CRITERION) ?
+                0.5 * (temp1 + temp2) : EMPTY_NUMBER;
             }
         }
         print_radius(bp_seq, nbpm1, 1, pBP_radius, o4BP_radius, c1BP_radius, bphlx, fp);
@@ -2799,7 +2803,7 @@ void get_axis(long nvec, long **idx, long num, double **xyz, long nb, long *C1b,
             tb += xyzH[C1b[i]][3];
         }
     }
-    org_xyz[3] = tb / j;
+    org_xyz[3] = j ? tb / j : 0.0;
     multi_vec_matrix(org_xyz, 3, rotmat, 3, 3, hstart);
     te = 0.0;
     j = 0;
@@ -2809,7 +2813,7 @@ void get_axis(long nvec, long **idx, long num, double **xyz, long nb, long *C1b,
             te += xyzH[C1e[i]][3];
         }
     }
-    org_xyz[3] = te / j;
+    org_xyz[3] = j ? te / j : 0.0;
     multi_vec_matrix(org_xyz, 3, rotmat, 3, 3, hend);
     free_dmatrix(vxyz, 1, nvec, 1, 3);
     free_dvector(drise, 1, nvec);

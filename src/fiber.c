@@ -213,6 +213,8 @@ static char *extract_valid_sequence(char *sequence, long repeat, char *valid_bas
             bseq[nb++] = sequence[i];
     }
     bseq[nb] = '\0';
+    if (!nb)
+        fatal("no valid bases in sequence <%s> [%s]\n", sequence, valid_bases);
     if (repeat > 1) {
         nb *= repeat;
         full_seq = cvector(0, nb);

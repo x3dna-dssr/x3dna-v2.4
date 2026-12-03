@@ -52,7 +52,7 @@ static void cvt2mol(long molVersion, char *inpfile, char *outfile)
             fprintf(fp, "%3ld%3ld  1  0  0  0\n", linkage[i][1], linkage[i][2]);
         }
     }
-    fprintf(fp, "M END\n");
+    fprintf(fp, "M  END\n");
     close_file(fp);
     free_alc(num, nbond, AtomName, xyz, ibase, 0, linkage);
 }

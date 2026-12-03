@@ -103,12 +103,13 @@ static void r3d_atom_cmdline(int argc, char *argv[], struct_args *args, long *op
         args->rodrad = 0.20;
 }
 
-static void stick_model(long nobase, char *lkgfile, long num, long *RY, long *idx,
+static void stick_model(long nobase, char *lkgfile, long num, long num_residue,
+                        long **seidx, long *RY, long *idx,
                         char **AtomName, char **ResName, char *ChainID, long *ResSeq,
                         char **Miscs, double **xyz, double rodrad, long *colidx,
                         double **colrgb, FILE *fp)
 {
-    long i, ia, ib, nbond = 0, nbond_estimated, bond_lmt;
+    long i, j, ia, ib, nbond = 0, nbond_estimated, bond_lmt;
     long *baseatom, **linkage;
     double dxyz[4];
     if (rodrad <= 0.0)
@@ -128,10 +129,11 @@ static void stick_model(long nobase, char *lkgfile, long num, long *RY, long *id
     baseatom = lvector(1, num);
     if (rodrad > 0) {
         if (nobase)
-            for (i = 1; i <= num; i++) {
+            for (i = 1; i <= num_residue; i++) {
                 if (RY[i] < 0)
                     continue;
-                baseatom[i] = is_baseatom(AtomName[i]);
+                for (j = seidx[i][1]; j <= seidx[i][2]; j++)
+                    baseatom[j] = is_baseatom(AtomName[j]);
             }
         for (i = 1; i <= nbond; i++) {
             ia = linkage[i][1];
@@ -242,7 +244,7 @@ static void r3d_input(struct_args *args, long *opts)
     fp = open_file(args->outfile, "w");
     raster3d_header(num, xyz, args->scale_factor, opts[1], 0, fp);
     cpk_model(num, idx, xyz, args->ballrad, colrgb, fp);
-    stick_model(opts[8], args->lkgfile, num, RY, idx, AtomName, ResName, ChainID, ResSeq,
+    stick_model(opts[8], args->lkgfile, num, num_residue, seidx, RY, idx, AtomName, ResName, ChainID, ResSeq,
                 Miscs, xyz, args->rodrad, colidx, colrgb, fp);
     if (opts[2])
         fill_base_ring(num_residue, num_ring, ring_atom, xyz, ibase, bseq,

@@ -308,6 +308,8 @@ static void process_str(char *inpfile, struct_args *args)
         bphlx[i] = args->icnt ? 0 : pair_num[ds + 1][i];
     fp = open_file(outfile, "w");
     num = number_of_atoms(pdbfile, hetatm, Gvars.misc_pars.alt_list);
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);
@@ -426,6 +428,8 @@ static void calculate_torsions(char *outfile, char *pdbfile)
     FILE *fp;
     fp = open_file(outfile, "w");
     num = number_of_atoms(pdbfile, hetatm, Gvars.misc_pars.alt_list);
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);
@@ -543,6 +547,8 @@ static void analyze_cmdline(int argc, char *argv[], struct_args *args)
                 if (k == 2) {
                     if (args->istart < 0)
                         args->istart = -args->istart;
+                    if (args->istart < 1)
+                        args->istart = 1;
                 } else if (k == 1)
                     args->istart = 1;
                 else {

@@ -22,6 +22,8 @@ static void process_cehs(char *inpfile, struct_args *args)
         return;
     }
     num = number_of_atoms(pdbfile, hetatm, Gvars.misc_pars.alt_list);
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);
@@ -128,6 +130,8 @@ static void cehs_cmdline(int argc, char *argv[], struct_args *args)
                 if (k == 2) {
                     if (args->istart < 0)
                         args->istart = -args->istart;
+                    if (args->istart < 1)
+                        args->istart = 1;
                 } else if (k == 1)
                     args->istart = 1;
                 else {

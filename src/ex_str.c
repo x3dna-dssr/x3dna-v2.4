@@ -168,7 +168,7 @@ static long biounit_cid(char *pdbfile, char **chlist)
         if (!strncmp(str, "REMARK 350 APPLY THE FOLLOWING TO CHAINS:", 41)) {
             if (++num_bu > BUF512)
                 fatal("Number of biological units exceed upper limit\n");
-            n = itemize(str + 41, item, MAXCH) + 1;
+            n = itemize(str + 41, item, MAXCH - 1) + 1;
             for (i = 0; i < n; i++)
                 chlist[num_bu][i] = item[i][0];
             chlist[num_bu][i] = '\0';
@@ -186,6 +186,8 @@ static void extract_BIOU(char *inpfile, char *outfile, long inum)
     long j, k, nb, num, *ResSeq;
     FILE *fp;
     num = number_of_atoms(inpfile, 1, "*");
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);
@@ -201,8 +203,8 @@ static void extract_BIOU(char *inpfile, char *outfile, long inum)
         cpcat_file(inpfile, outfile, "copy");
     } else {
         fprintf(stderr, "Number of biological units: %ld\n", nb);
-        if (inum > nb) {
-            fprintf(stderr, "%ld > total # of biological unit: %ld\n", inum, nb);
+        if (inum < 1 || inum > nb) {
+            fprintf(stderr, "%ld is out of range [1, %ld]\n", inum, nb);
             fprintf(stderr, "    Please re-select your biological unit #\n");
         } else {
             fprintf(stderr, "Biological unit selected #%ld\n", inum);

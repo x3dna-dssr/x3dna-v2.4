@@ -249,7 +249,7 @@ void get_xml_tag(FILE *fpxml, char *prefix, char *line, char *connector, char *t
         }
     }
     if (!isok)
-        fatal("tag <%s> has end match\n", tag);
+        fatal("tag <%s> has no end match\n", tag);
 }
 
 void print_xml_tag(FILE *fpxml, char *prefix, char *line, char *tag, char *otag, FILE *fp)
@@ -1208,7 +1208,7 @@ long check_global_options(char *option)
         return TRUE;
     } else if (lux_ncmatch(option, "^--?hea")) {
         Gvars.HEADER = set_switch_default_true(option);
-        if (Gvars.HEADER && lux_ncmatch(option, "^--?(whole|all"))
+        if (Gvars.HEADER && lux_ncmatch(option, "=(whole|all)"))
             Gvars.HEADER = BUF32;
         return TRUE;
     } else if (lux_ncmatch(option, "^--?(mm)?cif")) {

@@ -75,6 +75,8 @@ static void pdb2alc(char *inpfile, char *alcfile, long peptide)
     long np, num, num_residue;
     long *cidx, *mchain, *resid, *ResSeq, *RY, **seidx;
     num = number_of_atoms(inpfile, 1, "*");
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);

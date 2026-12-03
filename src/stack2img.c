@@ -110,7 +110,7 @@ static void get_pair_num(char *inpfile, long **pair_num)
         nitem = upperstr(str);
         if (strstr(str, "REMARK") && (strstr(str, "LOWER:") || strstr(str, "UPPER:"))) {
             j = strstr(str, "LOWER:") ? 1 : 2;
-            nitem = itemize(str, item, MBASES);
+            nitem = itemize(str, item, MBASES - 1);
             for (i = 2; i <= nitem; i++) {
                 if (sscanf(item[i], "%ld", &k) != 1)
                     break;

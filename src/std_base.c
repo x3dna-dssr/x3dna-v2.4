@@ -141,6 +141,8 @@ int main(int argc, char *argv[])
     set_my_globals(argv[0]);
     std_base_cmdline(argc, argv, &args);
     num = number_of_atoms(args.inpfile, 1, "*");
+    if (!num)
+        fatal("PDB file without ATOM/HETATM records\n");
     AtomName = cmatrix(1, num, 0, 4);
     ResName = cmatrix(1, num, 0, 3);
     ChainID = cvector(1, num);

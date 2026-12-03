@@ -1,5 +1,5 @@
 ### Miscellaneous utility functions to replace their Perl counterparts
-###     3DNA v2.4.10-2026nov01, created and maintained by xiangjun@x3dna.org
+###     3DNA v2.4.11-2026dec03, created and maintained by xiangjun@x3dna.org
 
 $VERBOSE = true
 require "fileutils"
@@ -98,7 +98,7 @@ module Utils
     end
 
     def self.count_set_options(syms, opts)
-        syms.inject(0) { |sum, ele| (sum + opts[ele]) ? 1 : 0 }
+        syms.inject(0) { |sum, ele| sum + (opts[ele] ? 1 : 0) }
     end
 
     def self.assert_file_exist(filename, msg = "")

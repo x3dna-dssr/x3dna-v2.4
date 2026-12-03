@@ -338,7 +338,7 @@ void atomic_base_p(long parallel, long num_bp, long num_atoms, long num_max_per_
         else
             xbpfunc(step_par[i], orien, mst, pos, mpos);
         if (i > 1) {
-            if (ppos[pidx[i]][1] < EMPTY_CRITERION) {
+            if (!lval_in_range(pidx[i], 1, num_pidx) || ppos[pidx[i]][1] < EMPTY_CRITERION) {
                 fprintf(stderr, "P xyz index %ld does not exist."
                         " use default for B-DNA instead\n", pidx[i]);
                 pidx[i] = 2;
@@ -349,7 +349,7 @@ void atomic_base_p(long parallel, long num_bp, long num_atoms, long num_max_per_
             tnum++;
             strcpy(tAtomName[tnum], Patom);
             sprintf(tResName[tnum], "  %c", bp_seq[i][1]);
-            tChainID[tnum] = 'A';
+            tChainID[tnum] = Gvars.REBUILD_CHAIN_IDS[0];
             tResSeq[tnum] = i;
             for (j = 1; j <= 3; j++)
                 txyz[tnum][j] = dot(ppos[pidx[i]], mst_next[j]) + mst_pos[j];
@@ -366,7 +366,7 @@ void atomic_base_p(long parallel, long num_bp, long num_atoms, long num_max_per_
             ik = tnum + j;
             strcpy(tAtomName[ik], bAtomName1[j]);
             sprintf(tResName[ik], "  %c", bp_seq[i][1]);
-            tChainID[ik] = 'A';
+            tChainID[ik] = Gvars.REBUILD_CHAIN_IDS[0];
             tResSeq[ik] = i;
             for (k = 1; k <= 3; k++)
                 txyz[ik][k] = dot(bxyz1[j], orien_next[k]) + pos_next[k];
